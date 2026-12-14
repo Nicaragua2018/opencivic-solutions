@@ -1,0 +1,1 @@
+{"detail":{"type":"authentication_error","code":"unauthorized","message":"The API key you used is missing the permission speech_history_read to execute this operation.","status":"missing_permissions","request_id":"a7fd82bc35b5d5fc49f13ce01b4529c1"}}

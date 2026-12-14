@@ -31,3 +31,20 @@ Sin voz: solo el barrido y la campanita.
 ## Ajustes sugeridos en ElevenLabs
 - Estabilidad media (≈ 50 %), similitud alta (≈ 75 %), estilo bajo.
 - Exportar cada frase por separado en MP3 o WAV, para poder colocarlas en su segundo exacto.
+
+## Voces definitivas (ElevenLabs) — 14 dic. 2026
+
+Generadas con el conector de ElevenLabs, modelo `eleven_v4`, una toma por frase (~60 créditos):
+
+| # | Voz | Frase | Duración |
+|---|-----|-------|----------|
+| 1 | El Faraón (`W1hAcdh0RNsPYUA7fkJh`) | «Renacer. El podcast animado.» | 2,57 s |
+| 2 | Daniela – Cálida, Emotiva y Dinámica (`2aDqA8lxxUgkAZpuP7vg`) | «Desde el estudio…» | 1,34 s |
+| 3 | El Faraón | «…y desde el lugar de los hechos.» | 1,78 s |
+| 4 | Daniela | «¿Por qué subió a ese avión?» | 1,65 s |
+| 5 | El Faraón | «Esto es Renacer.» | 1,80 s |
+
+Archivos en `audio/voz-el/` (MP3 original + WAV recortado 48 kHz estéreo).
+
+Colocación (ms): intro 250 · 3200 · 4600 · 6450 · 8150 — vertical 250 · 2900 · 4250 · 6100 · 8150.
+Las voces de edge-tts en `audio/voz/` quedan solo como respaldo.
