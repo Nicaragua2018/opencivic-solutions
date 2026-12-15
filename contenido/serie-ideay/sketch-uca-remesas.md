@@ -33,6 +33,7 @@
 **[INSERTO]** Caperucita sueña: una maleta de bloques, un avión y una fila de aeropuerto sin fin.
 
 **CAPERUCITA** (suspira y se encoge de hombros): Pero si no me ayudan a irme… que por lo menos nos manden **algodón para los chicles**.
+> *Nota: «algodón» = «algo», un poco de dinero.*
 
 **[SONIDO]** Grillo. *Cri, cri.*
 
@@ -44,10 +45,10 @@
 
 **JIMMY:** Para que seás freelancer, trabajés en remoto o vendás por internet. Ganás en dólares… sin jalarte.
 
-**CAPERUCITA** (abre los ojos, mira su canastita): ¿Y eso alcanza para el algodón?
-**JIMMY:** Para el algodón, los chicles y la canasta llena.
+**CAPERUCITA** (olfatea, desconfiado, entrecierra los ojos): Me huele a cobre… ¿estás seguro?
+**JIMMY** (sonríe): Oro puro, bro. Lo que aprendés, nadie te lo quita. *(propuesta — por aprobar con Jimmy)*
 
-**[PANTALLA]** La canastita se llena de golpe: una laptop, un celular y una bolsa de algodón encima.
+**[PANTALLA]** La canastita se llena de golpe: una laptop, un celular y unos billetes encima (el «algodón»).
 
 **CAPERUCITA** (saludando como militar): ¡Comandante Caperucita… reportándose a clases!
 
