@@ -46,7 +46,7 @@
 **JIMMY:** Para que seás freelancer, trabajés en remoto o vendás por internet. Ganás en dólares… sin jalarte.
 
 **CAPERUCITA** (olfatea, desconfiado, entrecierra los ojos): Me huele a cobre… ¿estás seguro?
-**JIMMY** (sonríe): Oro puro, bro. Lo que aprendés, nadie te lo quita. *(propuesta — por aprobar con Jimmy)*
+**JIMMY** (sonríe): Oro puro, bro. Lo que aprendés, nadie te lo quita.
 
 **[PANTALLA]** La canastita se llena de golpe: una laptop, un celular y unos billetes encima (el «algodón»).
 
