@@ -16,7 +16,8 @@ def load(p):
     subprocess.run(['ffmpeg','-v','error','-y','-i',p,'-ac','1','-ar',str(SR),TMP+'/_t.wav'],check=True)
     w=wave.open(TMP+'/_t.wav'); return np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768
 JA=R+'audio/jimmy/'; CA=R+'audio/caperucita/'
-L=dict(J7=load(JA+'7-desde-la-uca-30.wav'),C1=load(CA+'1-ideay-dejame-hablar.mp3'),J8=load(JA+'8-habla-pues.wav'),C6=load(CA+'6-tropikong.mp3'))
+VOZ=os.environ.get('VOZ','fausto'); CV=CA+('ernesto/' if VOZ=='ernesto' else '')
+L=dict(J7=load(JA+'7-desde-la-uca-30.wav'),C1=load(CV+'1-ideay-dejame-hablar.mp3'),J8=load(JA+'8-habla-pues.wav'),C6=load(CV+'6-tropikong.mp3'))
 D=lambda k: len(L[k])/SR
 # ---------- línea de tiempo ----------
 ev=[]; t=0.4
@@ -31,8 +32,11 @@ NF=int(T*FPS)
 # palabras con tiempos (ElevenLabs) para la línea larga de Caperucita
 C6W=[('YO',0.16,0.24),('NO',0.32,0.4),('QUERÍA',0.48,0.88),('REMESAS…',1.0,1.76),('¡ME',1.99,2.08),('QUERÍA',2.16,2.48),('JALAR!',2.52,3.08),
      ('IDEAY',3.6,4.24),('PUES…',4.32,4.82),('¡TROPIKOOOOONG,',5.22,6.44),('MÁNDAME',6.56,6.88),('ALGODOOOÓN!',6.96,8.32)]
+if VOZ=='ernesto':
+    C6W=[('YO',0.16,0.24),('NO',0.32,0.4),('QUERÍA',0.48,0.72),('REMESAS…',0.8,1.6),('¡ME',1.83,1.92),('QUERÍA',2.0,2.24),('JALAR!',2.32,3.08),
+         ('IDEAY',3.36,3.92),('PUES…',4.0,4.56),('¡TROPIKOOOOONG,',4.79,5.96),('MÁNDAME',6.08,6.48),('ALGODOOOÓN!',6.6,7.84)]
 C6G=[(0,4),(4,7),(7,9),(9,10),(10,12)]   # grupos de palabras por pantalla
-T_TROPI=S['C6']+5.22
+T_TROPI=S['C6']+C6W[9][1]
 def prop(k,txt,n):
     w=txt.split(); s0=S[k]; d=D(k); per=max(1,-(-len(w)//n)); out=[]; tot=len(txt); acc=0
     for i in range(0,len(w),per):

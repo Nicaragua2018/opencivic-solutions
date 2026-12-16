@@ -18,3 +18,6 @@
 ## Short v2
 - `6-tropikong.mp3` — «Yo no quería remesas… ¡me quería jalar! Ideay pues… ¡Tropikoooong, mándame algodoooón!» (8,4 s, Fausto, eleven_v4).
 - Nota: «¡Tropikong, mándame algodón!» es un **dicho popular nicaragüense** (pedir que le manden un poco de dinero desde afuera); no se refiere a ninguna persona real. «Algodón» = «algo» (un poco de plata).
+
+## Prueba de voz 1 (Ernesto - Mischievous and Witty, MS8Qo3Hvu9TAfl6zv8lS)
+- `ernesto/1-ideay-dejame-hablar.mp3`, `ernesto/6-tropikong.mp3` — mismas líneas del short v2. Render: `VOZ=ernesto python3 scripts/render_short_uca_v2.py …` → `short-uca-v2-voz-ernesto.mp4`.
