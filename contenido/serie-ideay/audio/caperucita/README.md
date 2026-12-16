@@ -17,3 +17,4 @@
 
 ## Short v2
 - `6-tropikong.mp3` — «Yo no quería remesas… ¡me quería jalar! Ideay pues… ¡Tropikoooong, mándame algodoooón!» (8,4 s, Fausto, eleven_v4).
+- Nota: «¡Tropikong, mándame algodón!» es un **dicho popular nicaragüense** (pedir que le manden un poco de dinero desde afuera); no se refiere a ninguna persona real. «Algodón» = «algo» (un poco de plata).
