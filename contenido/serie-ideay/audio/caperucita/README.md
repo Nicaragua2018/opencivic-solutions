@@ -14,3 +14,6 @@
 `0-todas-seguidas.mp3` = las cinco con 0.7 s de pausa, para escuchar.
 
 > «algodón» = «algo», un poco de dinero.
+
+## Short v2
+- `6-tropikong.mp3` — «Yo no quería remesas… ¡me quería jalar! Ideay pues… ¡Tropikoooong, mándame algodoooón!» (8,4 s, Fausto, eleven_v4).
