@@ -196,7 +196,7 @@ def apply_cam(im,z,fx,fy,shake=(0,0)):
     return im.resize((W,H),Image.BICUBIC,box=(x0,y0,x0+cw,y0+chh))
 # ---------- render ----------
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',TMP+'/mixm.wav',
-    '-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
+    '-c:v','libx264','-preset','medium','-crf','23','-tune','grain','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 lab='EN EL LUGAR DE LOS HECHOS · UCA, MANAGUA'
 coinrng=np.random.RandomState(3); COINXY=[(coinrng.uniform(0.08,0.92),coinrng.uniform(-0.12,0.0),coinrng.uniform(0.7,1.2)) for _ in COINS]
 for i in range(NF):
