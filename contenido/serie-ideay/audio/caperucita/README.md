@@ -21,3 +21,11 @@
 
 ## Prueba de voz 1 (Ernesto - Mischievous and Witty, MS8Qo3Hvu9TAfl6zv8lS)
 - `ernesto/1-ideay-dejame-hablar.mp3`, `ernesto/6-tropikong.mp3` — mismas líneas del short v2. Render: `VOZ=ernesto python3 scripts/render_short_uca_v2.py …` → `short-uca-v2-voz-ernesto.mp4`.
+
+## Short v3 (guion editado por el equipo, voz oficial Ernesto)
+Voz oficial de Comandante Caperucita: **Ernesto - Mischievous and Witty** (MS8Qo3Hvu9TAfl6zv8lS). Una sola indicación por línea.
+- `ernesto/1-ideay-dejame-hablar.mp3` — «¡Ideay, dejame hablar!»
+- `ernesto/v3-4-remesas-son-para.mp3` — «Las remesas son para quienes necesitaban irse y no pudieron.» (entusiasmo y convicción)
+- `ernesto/v3-6-yo-me-queria-jalar.mp3` — «Yo me quería jalar.» (tranquilo, entre broma y verdad)
+- `ernesto/v3-8-si-no-me-ayudas.mp3` — «Pero si no me vas a ayudar a poder irme…» (resignado y pícaro)
+- `ernesto/v3-9-mandame-algodon.mp3` — «¡Por lo menos mándame algodón!» (suplicando, medio en broma)

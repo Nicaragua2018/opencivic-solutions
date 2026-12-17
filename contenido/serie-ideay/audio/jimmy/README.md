@@ -17,3 +17,4 @@ Limpieza: highpass 70 Hz, recorte de silencios, loudnorm −16 LUFS.
 ## Short v2 (reportero)
 - `7-desde-la-uca-30.wav` — «Desde la UCA, les informo. Las remesas ya superan el treinta por ciento del PIB de Nicaragua. Es decir…» (8,3 s). Dato: estimación BID 2025 (~30 %); el BCN dejó de publicar en 2025.
 - `8-habla-pues.wav` — «¡Habla, pues!» (2,1 s).
+- `9-estudiar-emprender.wav` — «Ok, pero tratemos de estudiar y emprender, aunque sea en internet.» (5,3 s, short v3).
