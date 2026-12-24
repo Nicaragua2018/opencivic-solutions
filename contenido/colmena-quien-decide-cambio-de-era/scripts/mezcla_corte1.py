@@ -96,6 +96,18 @@ def raw_in(name):
 
 
 mix = os.path.join(tmp, 'mix.wav')
+MUSICA = os.environ.get('MUSICA')  # ruta a una pista (p. ej. muestras/musica_A_piano_cuerdas.mp3)
+if MUSICA:
+    # pista en bucle: se recorta el silencio final y se encadena con fundidos cruzados de 4 s
+    loop = os.path.join(tmp, 'music_loop.wav')
+    fade_end = total - 5
+    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ['-i', MUSICA] * 4 + [
+        '-filter_complex',
+        ''.join(f'[{k}]atrim=0:177.4,asetpts=PTS-STARTPTS,aresample={SR}[a{k}];' for k in range(4)) +
+        '[a0][a1]acrossfade=d=4[x1];[x1][a2]acrossfade=d=4[x2];[x2][a3]acrossfade=d=4[x3];'
+        f'[x3]atrim=0:{total + 1:.2f},afade=t=in:d=1.5,afade=t=out:st={fade_end:.2f}:d=5,volume=0.55,pan=mono|c0=0.5*c0+0.5*c1[m]',
+        '-map', '[m]', '-ac', '1', '-f', 'f32le', os.path.join(tmp, 'music.f32')], check=True)
+
 subprocess.run(['ffmpeg', '-v', 'error', '-y'] + raw_in('voice') + raw_in('music') + raw_in('fx') + [
     '-filter_complex',
     '[0]asplit=2[v][vs];'
@@ -107,7 +119,7 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y'] + raw_in('voice') + raw_in('music
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', mix, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
                    capture_output=True, text=True).stderr
 js = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
-out = os.path.join(BUILD, 'audio_corte1.wav')
+out = os.path.join(BUILD, os.environ.get('SALIDA', 'audio_corte1.wav'))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mix, '-af',
                 f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={js['input_i']}:measured_TP={js['input_tp']}:measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true",
                 '-ar', str(SR), '-ac', '2', out], check=True)
