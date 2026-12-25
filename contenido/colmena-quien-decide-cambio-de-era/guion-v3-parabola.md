@@ -155,11 +155,36 @@ Ese patrón no señala a un país de hoy. Describe a cualquier poder que decide 
 
 ---
 
-## 8:20 — EPÍLOGO: LAS ESTACAS
+## 8:20 — CAPÍTULO 6: EL QUE HIZO TODO BIEN
+### Fábula
+
+> **[VISUAL]** Carta arrugada sobre la mesa de Doña Chepa. Una fotografía vieja de un hombre joven con una mochila, de espaldas.
+
+«Doña Chepa tenía un hijo en el norte. Se había ido cuando las estacas empezaron a multiplicarse. Hizo todo como le dijeron: entró por la puerta, con papeles; pidió refugio, y esperó su turno.
+—Allá las reglas se respetan —le escribía—. Si hacés todo bien, nadie te puede tocar.»
+
+### Caso real
+
+> **[VISUAL]** Ilustración oscura, siluetas sin rostro: un padre y un hijo en un carro un domingo por la mañana. Luces azules en el retrovisor. **No** usar fotos reales, nombres, logo de la iglesia ni el rótulo del hospital.
+> **[TEXTO EN PANTALLA]** «Nombres protegidos a petición de su comunidad».
+
+«Esto pasó hace poco en Miami. Un padre y su hijo nicaragüenses, cuyos nombres protegemos, entraron a Estados Unidos con visa, de forma legal. Tenían un caso de asilo en curso. Los dos sirven en su iglesia.
+Un domingo iban al mecánico. Licencia, seguro, todo en regla. Frente a un hospital de la ciudad, agentes de inmigración los detuvieron. **[CONFIRMAR con la familia o su abogado: fecha, estatus del caso y centro de detención]**»
+
+> **[PAUSA]** Música a cero.
+
+«No escaparon de nada. Siguieron cada regla. Y aun así, alguien en una oficina que nunca vieron decidió que ese domingo no volvían a casa.
+Salieron de un lugar donde se decidía por ellos… y llegaron a otro donde también se decide por ellos.»
+
+> **[TRANSICIÓN]** De la luz azul al amanecer sobre el lago.
+
+---
+
+## 9:10 — EPÍLOGO: LAS ESTACAS
 
 > **[VISUAL]** El lago de nuevo. Años después. Las estacas rojas, descoloridas, siguen clavadas entre la hierba.
 
-«Pasaron los años. El camino de agua nunca llegó. El forastero no volvió.
+«Pasaron los años. El camino de agua nunca llegó. El forastero no volvió. Y el hijo de Doña Chepa dejó de escribir.
 Pero las estacas se quedaron. Nadie las quitó, porque nadie estaba seguro de tener permiso.
 Y Tomasa, ya grande, entendió por fin lo que le había dicho su abuela: no importaba quién clavó las estacas. Importaba quién dejó que las clavaran. Y quién se acostumbró a vivir con ellas.»
 
@@ -184,6 +209,8 @@ Va en el epílogo, después de «…quién se acostumbró a vivir con ellas»:
 ---
 
 ## Notas de producción
+
+- **Caso de la detención en Miami (Cap. 6):** ni en el guion ni en la descripción se mencionan los nombres, la iglesia ni el hospital. Solo siluetas ilustradas. Antes de publicar, pedir el visto bueno de la familia y, de preferencia, de su abogado, porque la exposición pública puede influir en un caso de asilo. Si piden retirarlo, el capítulo se corta sin afectar el resto: la fábula se sostiene sola.
 
 - **Visual de la fábula:** ilustración cálida tipo cuento (acuarela/pastel), distinta a la de los casos reales, que van oscuros y en cartografía. El cambio de textura le indica al espectador si está en la fábula o en el caso real. Se puede producir con imágenes fijas animadas (Ken Burns, parallax) para no gastar créditos de video.
 - **Reutilizables:** T1 (cumbres), T6 (velo), el enjambre animado y los gráficos del corte 2.
