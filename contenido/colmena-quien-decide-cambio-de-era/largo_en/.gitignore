@@ -1,0 +1,5 @@
+build/
+__pycache__/
+batch_*.json
+jobs.json
+voz/
