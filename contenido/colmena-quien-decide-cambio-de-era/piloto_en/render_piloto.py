@@ -1,13 +1,20 @@
 """Piloto «Las estacas rojas» (cold open): avatar de Carlos narrando en inglés, subtítulos en español.
 Uso: python3 render_piloto.py [still t1,t2,...]   -> piloto_coldopen_video.mp4 (sin audio) o stills
 """
-import sys, json, math, random, subprocess
+import sys, os, json, math, random, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 W, H, FPS, CAM_FPS = 1280, 720, 24, 12
-DUR = 64.0
-T = json.load(open("tiempos.json"))
+# COLMENA_ES=1: versión con narrador profesional en español (sin el avatar de Carlos)
+ES = os.environ.get("COLMENA_ES") == "1"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if ES:
+    _TES = json.load(open(os.path.join(_HERE, "..", "largo_es", "build", "tiempos.json")))["c0"]
+    DUR = _TES["dur"]; T = _TES["lineas"]
+else:
+    DUR = 64.0
+    T = json.load(open(os.path.join(_HERE, "tiempos.json")))
 FONT = "../scripts/fonts/Montserrat.ttf"
 SR = 48000
 
@@ -237,6 +244,7 @@ def build_porch():
     d.polygon([(552, 336), (586, 344), (552, 356)], fill="#ff7896")
     return paper(im.convert("RGB"), 8, 5)
 
+if ES: SUBS[11] = "Esto es La Colmena OpenCivic."
 PORCH = None
 
 # ---------------- Carlos: busto con boca animada ----------------
@@ -244,7 +252,7 @@ SRC = Image.open("assets/carlos_src.png").convert("RGB")
 BUST = SRC.crop((96, 10, 466, 380))           # 370x370, cabeza y hombros
 MOUTH_C = (278 - 96, 205 - 10)
 
-voice = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", "voz_retime.wav", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout, np.float32)
+voice = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", (os.path.join(_HERE, "..", "largo_es", "build", "voz_c0.wav") if ES else os.path.join(_HERE, "voz_retime.wav")), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout, np.float32)
 win = SR // FPS
 env = np.array([np.sqrt(np.mean(voice[i*win:(i+1)*win] ** 2)) if (i+1)*win <= len(voice) else 0 for i in range(int(DUR * FPS) + 2)])
 env = env / (np.percentile(env[env > 0], 95) + 1e-6)
@@ -295,10 +303,10 @@ def title_card(im, t, t0):
     ov = Image.new("RGBA", im.size, (12, 12, 12, int(215 * k))); im.alpha_composite(ov)
     d = ImageDraw.Draw(im)
     f1, f2 = font(64, 900), font(30, 500)
-    for i, ln in enumerate(["WHO DECIDES", "THE CHANGE OF AN ERA?"]):
+    for i, ln in enumerate(["¿QUIÉN DECIDE", "EL CAMBIO DE ERA?"] if ES else ["WHO DECIDES", "THE CHANGE OF AN ERA?"]):
         tw = d.textlength(ln, font=f1)
         d.text(((W - tw) / 2, 250 + i * 78 - (1 - k) * 20), ln, font=f1, fill=(255, 184, 0, int(255 * k)) if i else (255, 255, 255, int(255 * k)))
-    ln = "¿Quién decide el cambio de era?"
+    ln = "Un cuento con casos reales" if ES else "¿Quién decide el cambio de era?"
     tw = d.textlength(ln, font=f2); d.text(((W - tw) / 2, 430), ln, font=f2, fill=(200, 200, 200, int(255 * k)))
 
 # ---------------- guion visual ----------------
@@ -340,9 +348,24 @@ def carlos_bg():
         HEX = bg.convert("RGBA")
     return HEX.copy()
 
+HONEY = None
+def honey_frame(t, h):
+    """Honey, la mascota de La Colmena, flotando (reemplaza al avatar de Carlos en la versión ES)."""
+    global HONEY
+    if HONEY is None: HONEY = Image.open(os.path.join(_HERE, "..", "assets", "honey_rgba.png")).convert("RGBA")
+    hs = HONEY.resize((int(HONEY.width * h / HONEY.height), h), Image.LANCZOS)
+    return hs.rotate(2.5 * math.sin(t * 1.7), resample=Image.BICUBIC, expand=True)
+
 def frame(t):
     im, kind = shot(t)
-    if kind == "carlos":
+    if kind == "carlos" and ES:
+        im = carlos_bg()
+        hf = honey_frame(t, 470); im.alpha_composite(hf, (W // 2 - hf.width // 2, 40 + int(8 * math.sin(t * 2.3))))
+        d = ImageDraw.Draw(im); f = font(26, 800); f2 = font(20, 500)
+        if T[11][0] - 0.1 <= t < T[11][0] + 4.5:
+            d.rectangle([60, 470, 440, 550], fill=(44, 74, 112)); d.rectangle([60, 470, 68, 550], fill=(255, 184, 0))
+            d.text((86, 480), "LA COLMENA OPENCIVIC", font=f, fill=(255, 255, 255)); d.text((86, 515), "Un cuento con casos reales", font=f2, fill=(255, 210, 120))
+    elif kind == "carlos":
         im = carlos_bg()
         bob = int(3 * math.sin(t * 2.1))
         bf = bust_frame(t, 430); im.alpha_composite(bf, (W // 2 - bf.width // 2, 70 + bob))
@@ -353,7 +376,7 @@ def frame(t):
     else:
         im = im.convert("RGBA")
         if kind == "title": title_card(im, t, T[10][1] + 0.4)
-        if kind in ("fable", "aged"):
+        if kind in ("fable", "aged") and not ES:
             bf = bust_frame(t, 150); im.alpha_composite(bf, (26, H - bf.height - 150))
     # fundidos
     if t < 1.0: im.alpha_composite(Image.new("RGBA", im.size, (0, 0, 0, int(255 * (1 - t / 1.0)))))
@@ -364,10 +387,10 @@ def frame(t):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "still":
         for s in sys.argv[2].split(","):
-            frame(float(s)).save(f"still_{s}.jpg", quality=88)
+            frame(float(s)).save(("../largo_es/build/" if ES else "") + f"still_{s}.jpg", quality=88)
         sys.exit()
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "video_piloto.mp4"], stdin=subprocess.PIPE)
+                          "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", ("../largo_es/build/video_piloto_es.mp4" if ES else "video_piloto.mp4")], stdin=subprocess.PIPE)
     for i in range(int(DUR * FPS)):
         p.stdin.write(frame(i / FPS).tobytes())
     p.stdin.close(); p.wait()

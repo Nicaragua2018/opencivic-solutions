@@ -2,6 +2,8 @@
 Uso: python3 render_largo.py c1            -> build/sec_c1.mp4 (sin audio)
      python3 render_largo.py still c1 t,t  -> build/still_c1_t.jpg
 Reutiliza el mundo, el porche y el busto de Carlos del piloto (../piloto_en/render_piloto.py).
+Versión con narrador en español: correr desde ../largo_es con COLMENA_ES=1
+(textos en pantalla en español, Honey en lugar del avatar de Carlos).
 """
 import sys, os, json, math, random, subprocess
 import numpy as np
@@ -15,6 +17,10 @@ rp.WORLD = rp.build_world().convert("RGBA"); rp.WORLD_AGED = rp.build_world(True
 PORCH = rp.build_porch().convert("RGBA")
 os.chdir(_cwd)
 from guion_en import CAPS
+ES = os.environ.get("COLMENA_ES") == "1"
+if ES:
+    _LES = json.load(open(os.path.join(HERE, "..", "largo_es", "lineas_es.json")))
+    CAPS = {c: [(None, es) for es in _LES[c]] for c in CAPS}
 
 W, H, FPS, CAM = 1280, 720, 24, 12
 SR = 48000
@@ -22,6 +28,38 @@ TT = json.load(open("build/tiempos.json"))
 AMBER, NAVY, BG, RED = (255, 184, 0), (44, 74, 112), (18, 18, 18), (214, 40, 40)
 font = rp.font
 lerp, ease = rp.lerp, rp.ease
+
+# textos en pantalla: inglés -> (español principal, segunda línea o None)
+TR = {
+ "SIGNED": ("FIRMADO", None), "NEVER BUILT": ("NUNCA SE CONSTRUYÓ", None), "BOYCOTT": ("BOICOT", None), "LEFT OUT": ("EXCLUIDA", None), "NO": ("NO", None),
+ "50 + 50": ("50 + 50", "años, renovables"), "100 YEARS\nONE NIGHT": ("100 AÑOS\nUNA NOCHE", None),
+ "LAW 840 · 2013": ("LEY 840 · 2013", "Nicaragua"), "50 + 50 YEARS": ("50 + 50 AÑOS", "Prorrogables"),
+ "EXPROPRIATION": ("EXPROPIACIÓN", "Las tierras en la ruta"), "THE DANGER": ("EL PELIGRO", None),
+ "100 YEARS\nIN ONE NIGHT": ("100 AÑOS\nEN UNA NOCHE", None),
+ "G20 · ~85% OF WORLD GDP": ("G20 · ~85% DEL PIB MUNDIAL", "Veinte economías"), "JOHANNESBURG · NOV 2025": ("JOHANNESBURGO · NOV. 2025", "Primera cumbre en África"),
+ "DORAL, FLORIDA · DEC 2026": ("DORAL, FLORIDA · DIC. 2026", None), "LEGAL FORCE: 0": ("FUERZA LEGAL: 0", None),
+ "ESTONIA · 2007": ("ESTONIA · 2007", "Ciberataque contra un país"), "NOT ONE METER LOST": ("SIN PERDER UN METRO", "de territorio"),
+ "DATA EMBASSY · 2017": ("EMBAJADA DE DATOS · 2017", "Estonia y Luxemburgo"),
+ "BANK": ("BANCO", None), "MINISTRY": ("MINISTERIO", None), "NEWS": ("PERIÓDICO", None), "OFFLINE": ("SIN CONEXIÓN", None),
+ "TALLINN": ("TALLIN", "Estonia"), "LUXEMBOURG": ("LUXEMBURGO", None),
+ "WHO HAS ACCESS": ("QUIÉN ACCEDE", None), "WHICH LAW RULES": ("QUÉ LEY MANDA", None), "WHO AUDITS": ("QUIÉN AUDITA", None), "HOW YOU GET OUT": ("CÓMO TE SALÍS", None),
+ "THOMAS SEELEY": ("THOMAS SEELEY", "Biólogo · Universidad de Cornell"), "STOP SIGNAL": ("SEÑAL DE ALTO", "Science, 2012"),
+ "REVELATION 18": ("APOCALIPSIS 18", None), "GOLD": ("ORO", None), "SILVER": ("PLATA", None), "SILK": ("SEDA", None), "SPICES": ("ESPECIAS", None), "WHEAT": ("TRIGO", None),
+ "\u201c…and bodies,\nand souls of men.\u201d": ("«…y cuerpos\ny almas de hombres.»", "Apocalipsis 18:13"),
+ "MIAMI": ("MIAMI", "Esto pasó hace poco"), "Names protected at their community's request": ("Nombres protegidos a petición de su comunidad", None),
+ "WHOEVER IS IN THE ROOM": ("EL QUE ESTÁ EN LA SALA", None), "DAVOS": ("DAVOS", None), "G20": ("G20", None), "THE COUNCIL": ("EL CONSEJO", None),
+ "SHOW": ("MOSTRAR", None), "VERIFY": ("VERIFICAR", None), "DECIDE TOGETHER": ("DECIDIR CON OTROS", None),
+ "THOUSANDS OF FARMERS": ("MILES DE CAMPESINOS", "Marcharon durante años"), "PROMISES": ("PROMESAS", "Firmadas… y no cumplidas"),
+ "LICENSE": ("LICENCIA", None), "INSURANCE": ("SEGURO", None), "EVERYTHING IN ORDER": ("TODO EN REGLA", None),
+ "INFORMATION IN THE OPEN": ("INFORMACIÓN A LA VISTA", None), "NO ONE INSISTS FOREVER": ("NADIE INSISTE PARA SIEMPRE", None), "A CLEAR THRESHOLD": ("UN UMBRAL CLARO", None),
+ "THE HIVE IS ALREADY MOVING": ("LA COLMENA YA ESTÁ EN MARCHA", None), "DO YOU DARE TO JOIN THE SWARM?": ("¿TE ATREVÉS A FORMAR PARTE\nDEL ENJAMBRE?", None),
+ "CONCESSION": ("CONCESIÓN", None), "PACIFIC": ("PACÍFICO", None), "CARIBBEAN": ("CARIBE", None),
+}
+def tr(en, es=None):
+    """En la versión ES devuelve (texto principal en español, segunda línea o None)."""
+    if not ES: return en, es
+    if en not in TR: print("FALTA TRADUCCIÓN:", repr(en)); return en, es
+    return TR[en]
 
 CAP_TITLES = {
  "c1": ("CHAPTER 1", "THE GOLDEN CONTRACT", "El contrato dorado"),
@@ -53,6 +91,7 @@ def ctext(d, y, txt, f, fill, x=None, stroke=0, sfill=(0, 0, 0)):
 def card(im, t, en, es, y=250, col=(255, 255, 255), size=64, delay=0.0):
     k = ease((t - delay) / 0.35)
     if k <= 0: return
+    en, es = tr(en, es)
     ov, d = layer(im); f1, f2 = font(size, 900), font(int(size * 0.42), 500)
     lines = en.split("\n")
     for i, ln in enumerate(lines):
@@ -62,14 +101,16 @@ def card(im, t, en, es, y=250, col=(255, 255, 255), size=64, delay=0.0):
 
 def stamp(im, t, txt, cx, cy, col=RED, size=58, angle=-12, t0=0.0):
     if t < t0: return
+    txt = tr(txt)[0]
     k = min(1, (t - t0) / 0.18); s = 1.6 - 0.6 * k
     f = font(int(size * s), 900)
-    tmp = Image.new("RGBA", (W, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(tmp)
+    tmp = Image.new("RGBA", (W + 400, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(tmp)
     tw = d.textlength(txt, font=f)
-    d.rounded_rectangle([W / 2 - tw / 2 - 24, 150 - size * s * 0.75, W / 2 + tw / 2 + 24, 150 + size * s * 0.75], radius=10, outline=col + (int(230 * k),), width=7)
-    d.text((W / 2 - tw / 2, 150 - size * s * 0.62), txt, font=f, fill=col + (int(230 * k),))
+    TW = W + 400
+    d.rounded_rectangle([TW / 2 - tw / 2 - 24, 150 - size * s * 0.75, TW / 2 + tw / 2 + 24, 150 + size * s * 0.75], radius=10, outline=col + (int(230 * k),), width=7)
+    d.text((TW / 2 - tw / 2, 150 - size * s * 0.62), txt, font=f, fill=col + (int(230 * k),))
     tmp = tmp.rotate(angle, resample=Image.BICUBIC)
-    ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ov.paste(tmp, (int(cx - W / 2), int(cy - 150)), tmp); comp(im, ov)
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ov.paste(tmp, (int(cx - TW / 2), int(cy - 150)), tmp); comp(im, ov)
 
 def kb(img, t, dur, z0, z1, c0, c1, step=True):
     """Ken Burns a saltos de stop motion sobre una imagen de cualquier tamaño."""
@@ -135,7 +176,7 @@ def scroll_img(signed_k=0.0):
     d.rounded_rectangle([240, 90, 1040, 640], radius=20, fill=(242, 220, 160, 255))
     d.rectangle([220, 70, 1060, 110], fill="#b8860b"); d.rectangle([220, 620, 1060, 660], fill="#b8860b")
     f = font(30, 700); f2 = font(22, 500)
-    d.text((300, 140), "CONCESSION", font=font(44, 900), fill=(90, 60, 20))
+    d.text((300, 140), tr("CONCESSION")[0], font=font(44, 900), fill=(90, 60, 20))
     for i in range(9): d.line([(300, 220 + i * 34), (980 - (i % 3) * 60, 220 + i * 34)], fill=(150, 120, 80), width=4)
     d.text((300, 540), "50 + 50", font=font(60, 900), fill=(140, 40, 30))
     if signed_k > 0:
@@ -155,7 +196,7 @@ def nica_map(route_k=0.0, dots=0, never=False):
     d.polygon([P(*p) for p in lake], fill=(60, 100, 140, 255))
     d.polygon([P(*p) for p in [(-86.75, 12.45), (-86.4, 12.45), (-86.2, 12.2), (-86.55, 12.15)]], fill=(60, 100, 140, 255))
     f = font(20, 600)
-    d.text((330, 520), "PACIFIC", font=f, fill=(120, 150, 170)); d.text((1000, 400), "CARIBBEAN", font=f, fill=(120, 150, 170))
+    d.text((330, 520), tr("PACIFIC")[0], font=f, fill=(120, 150, 170)); d.text((1000, 400), tr("CARIBBEAN")[0], font=f, fill=(120, 150, 170))
     d.text((P(-86.3, 12.6)[0] - 30, P(-86.3, 12.6)[1] - 26), "Managua", font=font(16, 500), fill=(160, 180, 190))
     route = [P(*p) for p in [(-86.0, 11.32), (-85.75, 11.45), (-85.3, 11.5), (-84.95, 11.5), (-84.5, 11.55), (-83.78, 11.52)]]
     if route_k > 0:
@@ -249,17 +290,17 @@ def screens(t, off_times):
     im = dark_bg((10, 12, 18)); d = ImageDraw.Draw(im, "RGBA"); f = font(26, 800)
     labels = [("BANK", "Banco"), ("MINISTRY", "Ministerio"), ("NEWS", "Periódico")]
     for i, (en, es) in enumerate(labels):
-        x = 140 + i * 360; on = t < off_times[i]
+        en, es = tr(en, es); x = 140 + i * 360; on = t < off_times[i]
         d.rounded_rectangle([x, 200, x + 300, 400], radius=14, fill=(30, 40, 60) if on else (8, 8, 10), outline=(90, 110, 140), width=4)
         if on:
             for k in range(5): d.rectangle([x + 30, 230 + k * 30, x + 30 + 240 - k * 30, 245 + k * 30], fill=(80, 160, 220))
         else:
             if t - off_times[i] < 0.5:
                 for k in range(8): yy = random.uniform(200, 400); d.rectangle([x, yy, x + 300, yy + random.uniform(2, 10)], fill=(255, 255, 255, 120))
-            ctext(d, 280, "OFFLINE", font(30, 900), RED + (255,), x=x + 85)
+            fo = font(30 if not ES else 26, 900); ctext(d, 280, tr("OFFLINE")[0], fo, RED + (255,), x=x + 150 - d.textlength(tr("OFFLINE")[0], font=fo) / 2)
         d.rectangle([x + 130, 400, x + 170, 440], fill=(60, 70, 90)); d.rectangle([x + 90, 440, x + 210, 452], fill=(60, 70, 90))
         tw = d.textlength(en, font=f); d.text((x + 150 - tw / 2, 470), en, font=f, fill=(230, 230, 230))
-        f2 = font(18, 500); tw = d.textlength(es, font=f2); d.text((x + 150 - tw / 2, 505), es, font=f2, fill=(160, 160, 160))
+        if es: f2 = font(18, 500); tw = d.textlength(es, font=f2); d.text((x + 150 - tw / 2, 505), es, font=f2, fill=(160, 160, 160))
     return im
 
 def arc_map(k):
@@ -273,6 +314,7 @@ def arc_map(k):
     if len(pts) > 1: d.line(pts, fill=AMBER + (255,), width=6)
     f = font(28, 800); f2 = font(18, 500)
     for (x, y), en, es in ((a, "TALLINN", "Estonia"), (b, "LUXEMBOURG", "Luxemburgo")):
+        en, es = tr(en, es); es = es or ""
         d.ellipse([x - 10, y - 10, x + 10, y + 10], fill=AMBER + (255,)); d.text((x + 18, y - 22), en, font=f, fill=(255, 255, 255)); d.text((x + 18, y + 10), es, font=f2, fill=(180, 180, 180))
     if k >= 1:
         x, y = b; d.rectangle([x - 70, y + 40, x - 10, y + 120], fill=(40, 50, 70), outline=AMBER, width=3)
@@ -297,7 +339,7 @@ def locks(t, starts):
     im = dark_bg(); d = ImageDraw.Draw(im, "RGBA")
     items = [("WHO HAS ACCESS", "Quién accede"), ("WHICH LAW RULES", "Qué ley manda"), ("WHO AUDITS", "Quién audita"), ("HOW YOU GET OUT", "Cómo te salís")]
     for i, (en, es) in enumerate(items):
-        x = 110 + i * 270; k = ease((t - starts[i]) / 0.3)
+        en, es = tr(en, es); es = es or ""; x = 110 + i * 270; k = ease((t - starts[i]) / 0.3)
         col = AMBER if k > 0.5 else (90, 90, 100)
         d.rounded_rectangle([x + 40, 230, x + 180, 360], radius=16, fill=col + (255,))
         sh = 30 * (1 - k)
@@ -375,11 +417,13 @@ def candle_book():
 def parchment(t, words, t0s):
     im = Image.new("RGB", (W, H), (25, 18, 12)); d = ImageDraw.Draw(im, "RGBA")
     d.rounded_rectangle([160, 70, 1120, 650], radius=24, fill=(226, 205, 160, 255))
-    d.text((220, 100), "REVELATION 18", font=font(30, 900), fill=(110, 70, 30)); d.text((220, 140), "Apocalipsis 18", font=font(20, 500), fill=(130, 100, 60))
+    d.text((220, 100), tr("REVELATION 18")[0], font=font(30, 900), fill=(110, 70, 30))
+    if not ES: d.text((220, 140), "Apocalipsis 18", font=font(20, 500), fill=(130, 100, 60))
     f = font(46, 800); f2 = font(20, 500)
     for i, ((en, es), ts) in enumerate(zip(words, t0s)):
         k = ease((t - ts) / 0.35)
         if k <= 0: continue
+        en, es = tr(en, es); es = es or ""
         x = 230 + (i % 2) * 440; y = 210 + (i // 2) * 105
         d.text((x, y), en, font=f, fill=(70, 45, 20, int(255 * k))); d.text((x, y + 54), es, font=f2, fill=(120, 90, 60, int(255 * k)))
     return paper(im, 6, 91)
@@ -456,6 +500,7 @@ T6 = os.path.join(HERE, "..", "generados", "t6_quitar_el_velo.mp4")
 def lower(im, t, en, es, t0=0.0):
     k = ease((t - t0) / 0.3)
     if k <= 0: return
+    en, es = tr(en, es); es = es or ""
     ov, d = layer(im); f = font(28, 800); f2 = font(20, 500)
     w = max(d.textlength(en, font=f), d.textlength(es, font=f2)) + 60
     x = 50 - (1 - k) * 40; y0 = 40
@@ -466,11 +511,15 @@ def lower(im, t, en, es, t0=0.0):
 # ---------------------------------------------------------------- Carlos presentador
 def carlos_big(t, chips=()):
     im = once("cbg", lambda: Image.blend(rp.WORLD.resize((W, int(W * WH_ratio))).crop((0, 80, W, 80 + H)).convert("RGB").filter(ImageFilter.GaussianBlur(12)), Image.new("RGB", (W, H), BG), 0.75).convert("RGBA")).copy()
-    bob = int(3 * math.sin(t * 2.1)); bf = rp.bust_frame(t, 420); im.alpha_composite(bf, (W // 2 - bf.width // 2, 60 + bob))
+    if ES:
+        hf = rp.honey_frame(t, 440); im.alpha_composite(hf, (W // 2 - hf.width // 2, 40 + int(8 * math.sin(t * 2.3))))
+    else:
+        bob = int(3 * math.sin(t * 2.1)); bf = rp.bust_frame(t, 420); im.alpha_composite(bf, (W // 2 - bf.width // 2, 60 + bob))
     ov, d = layer(im)
     for i, (en, es, ts) in enumerate(chips):
         k = ease((t - ts) / 0.3)
         if k <= 0: continue
+        en, es = tr(en, es); es = es or ""
         f = font(26, 800); tw = max(d.textlength(en, font=f), d.textlength(es, font=font(18, 500)))
         x = [150, 1130 - tw][i % 2]; y = 200 + (i // 2) * 120
         d.rounded_rectangle([x - 18, y - 10, x + tw + 18, y + 64], radius=12, fill=NAVY + (int(230 * k),), outline=AMBER + (int(255 * k),), width=3)
@@ -495,6 +544,7 @@ def S_img(name, fn, z0, z1, c0=(0.5, 0.5), c1=(0.5, 0.5)):
 def chapter_card(cap):
     def f(t, dur, ctx):
         im = dark_bg(); d = ImageDraw.Draw(im, "RGBA"); a, b, c = CAP_TITLES[cap]
+        if ES: a, b, c = a.replace("CHAPTER", "CAPÍTULO").replace("EPILOGUE", "EPÍLOGO"), c.upper(), ""
         k = ease(t / 0.5) * (1 - ease((t - dur + 0.4) / 0.4))
         ctext(d, 260, a, font(26, 700), AMBER + (int(255 * k),))
         ctext(d, 300, b, font(58, 900), (255, 255, 255, int(255 * k)))
@@ -625,6 +675,7 @@ def check_items(im, t):
     for i, (en, es) in enumerate((("LICENSE", "Licencia"), ("INSURANCE", "Seguro"), ("EVERYTHING IN ORDER", "Todo en regla"))):
         k = ease((t - 0.8 - i * 0.9) / 0.3)
         if k <= 0: continue
+        en, es = tr(en, es); es = es or ""
         y = 70 + i * 66
         d.rounded_rectangle([70, y, 470, y + 54], radius=10, fill=(20, 60, 30, int(220 * k)))
         d.text((88, y + 4), "\u2713", font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 40), fill=(120, 230, 140, int(255 * k)))
@@ -636,18 +687,20 @@ def rules(t):
     for i, (en, es) in enumerate((("INFORMATION IN THE OPEN", "Información a la vista"), ("NO ONE INSISTS FOREVER", "Nadie impone por cansancio"), ("A CLEAR THRESHOLD", "Umbral claro para decidir"))):
         k = ease((t - 0.3 - i * 0.7) / 0.3)
         if k <= 0: continue
+        en, es = tr(en, es); es = es or ""
         y = 130 + i * 110
         d.rounded_rectangle([300, y, 980, y + 86], radius=14, fill=NAVY + (int(230 * k),), outline=AMBER + (255,), width=3)
-        ctext(d, y + 10, en, font(32, 900), (255, 255, 255, int(255 * k))); ctext(d, y + 52, es, font(20, 500), (255, 210, 120, int(255 * k)))
+        ctext(d, y + (24 if ES else 10), en, font(32, 900), (255, 255, 255, int(255 * k)))
+        if es: ctext(d, y + 52, es, font(20, 500), (255, 210, 120, int(255 * k)))
     comp(im, ov); return im
 
 def endcard(t):
     im = honeycomb(t).convert("RGBA"); im.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(150 * ease(t / 1.0)))))
     ov, d = layer(im)
     card(im, t, "THE HIVE IS ALREADY MOVING", "La colmena ya está en marcha.", y=200, col=(255, 255, 255), size=52, delay=0.2)
-    card(im, t, "DO YOU DARE TO JOIN THE SWARM?", "¿Te atrevés a formar parte del enjambre?", y=330, col=AMBER, size=48, delay=2.0)
+    card(im, t, "DO YOU DARE TO JOIN THE SWARM?", "¿Te atrevés a formar parte del enjambre?", y=330, col=AMBER, size=48, delay=(1.2 if ES else 2.0))
     k = ease((t - 4.0) / 0.5)
-    if k > 0: ctext(d, 560, "LA COLMENA OPENCIVIC", font(30, 900), (255, 255, 255, int(255 * k)))
+    if k > 0: ctext(d, 600 if ES else 560, "LA COLMENA OPENCIVIC", font(30, 900), (255, 255, 255, int(255 * k)))
     comp(im, ov); return im
 
 SW = Swarm()
@@ -655,7 +708,7 @@ SW = Swarm()
 # ---------------------------------------------------------------- subtítulos y render
 FSUB = font(34, 700)
 def subtitle(im, t, cap):
-    lt = TT[cap]["lineas"]; subs = [es for en, es in CAPS[cap]]
+    lt = TT[cap]["lineas"]; subs = [es for en, es in CAPS[cap]]   # en ES: el texto que dice el narrador
     idx = next((i for i, (a, b) in enumerate(lt) if a - 0.05 <= t <= b + 0.3), None)
     if idx is None: return
     d = ImageDraw.Draw(im); lines = rp.wrap(d, subs[idx], FSUB, 1000)
@@ -678,7 +731,7 @@ def render(cap, stills=None):
         j = max(i for i, s in enumerate(S) if s[0] <= t)
         t0, fn, style = S[j]; sd = starts[j + 1] - t0
         im = fn(t - t0, sd, None).convert("RGBA")
-        if style in ("fab", "real"):
+        if style in ("fab", "real") and not ES:
             bf = rp.bust_frame(t, 140); im.alpha_composite(bf, (24, H - bf.height - 150))
         if cap == "c7" and t > dur - 1.2: im.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(255 * min(1, (t - dur + 1.2) / 1.0)))))
         if t < 0.3 and cap != "c1": pass
